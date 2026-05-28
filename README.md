@@ -4,7 +4,7 @@ Simple scripts to test the link between two RFD868 radios using the MAVLink prot
 
 ## Setup and Requirements
 
-**Linux  or Windows with WSL**
+**Linux**
 ```bash
 python3 -m venv venv
 source venv/bin/activate
@@ -12,6 +12,7 @@ pip install -r requirements.txt
 ```
 
 **Windows**
+
 If you haven't already, install Python from [python.org](https://python.org/downloads) and check "Add Python to PATH" during installation.
 
 Then:
