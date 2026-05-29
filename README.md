@@ -48,7 +48,7 @@ python3 scripts/fc_sim.py --device /dev/ttyUSB0
 
 ```powershell
 # On Windows:
-python scripts/fc_sim.py --device COM4
+python scripts/fc_sim.py --device \\.\COM8 --baudrate 57600
 ```
 
 **PC B - Ground station side (`gs.py`)**
@@ -59,7 +59,7 @@ python3 scripts/gs.py --device /dev/ttyUSB0
 
 ```powershell
 # On Windows:
-python scripts/gs.py --device COM4
+python scripts/gs.py --device COM8
 ```
 
 Replace ttyUSB0 or COM4 with the right serial port
