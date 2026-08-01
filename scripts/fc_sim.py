@@ -9,7 +9,7 @@ parser.add_argument("--device", required=True, help="serial port (e.g. /dev/ttyU
 parser.add_argument("--baudrate", type=int, default=57600)
 args = parser.parse_args()
 
-master = mavutil.mavlink_connection(args.device, baud=args.baudrate, source_system=1, rtscts=True)
+master = mavutil.mavlink_connection(args.device, baud=args.baudrate, source_system=1, rtscts=False)
 
 print(f"Sending heartbeats on {args.device} at {args.baudrate} baud. Ctrl+C to stop.")
 

@@ -7,7 +7,7 @@ parser.add_argument("--device", required=True, help="serial port (e.g. /dev/ttyU
 parser.add_argument("--baudrate", type=int, default=57600)
 args = parser.parse_args()
 
-master = mavutil.mavlink_connection(args.device, baud=args.baudrate, source_system=255, rtscts=True)
+master = mavutil.mavlink_connection(args.device, baud=args.baudrate, source_system=255, rtscts=False)
 
 print(f"Listening on {args.device} at {args.baudrate} baud...")
 print("Waiting for heartbeat from flight computer...")
