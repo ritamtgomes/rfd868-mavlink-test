@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<mavlink>
+    <version>2</version>
+    
+    <enums>
+        <enum name="SYS_ID">
+            <description>Unique network addresses for all vehicle and ground nodes.</description>
+            <entry value="1" name="SYS_FLIGHT_COMPUTER" />
+            <entry value="2" name="SYS_IGNITION_PCB" />
+            <entry value="3" name="SYS_FILLING_PCB" />
+            <entry value="254" name="SYS_SIMULATOR" />
+            <entry value="255" name="SYS_GROUND_STATION" />
+        </enum>
+
+        <enum name="VALVE_STATE">
+            <description>Desired state for a valve command.</description>
+            <entry value="0" name="VALVE_CLOSED" />
+            <entry value="1" name="VALVE_OPEN" />
+        </enum>
+        
+        <enum name="VALVE_ID">
+            <description>Identifiers for vehicle and GSE valves.</description>
+            <!-- IGNITION PCB -->
+            <entry value="0" name="VALVE_MAIN" />
+            <entry value="1" name="VALVE_VENT" />
+            <entry value="2" name="VALVE_PURGE" />
+            <entry value="3" name="VALVE_N2" />
+
+            <!-- FILLING PCB -->
+            <entry value="4" name="VALVE_N2O_FILL" />
+            <entry value="5" name="VALVE_N2O_VENT" />
+            <entry value="6" name="VALVE_N2_FILL" />
+            <entry value="7" name="VALVE_N2_VENT" />
+        </enum>
+
+        <enum name="SYS_CMD">
+            <description>Unified system commands across vehicle and GSE.</description>
+            <entry value="1" name="CMD_PING" />
+            <entry value="2" name="CMD_CALIBRATE_SENSORS" />
+            <entry value="3" name="CMD_ABORT" />
+            <entry value="4" name="CMD_FIRE" />
+			<entry value="10" name="CMD_VALVE_SET">
+		        <description>param1: VALVE_ID, param2: VALVE_STATE</description>
+		    </entry>
+		    <entry value="11" name="CMD_AIRBRAKES_SET">
+		        <description>param1: Deployment in permille (0 = closed, 1000 = full open)</description>
+		    </entry>
+        </enum>
+
+        <enum name="ACK_RESULT">
+            <description>Command execution results.</description>
+            <entry value="0" name="ACK_ACCEPTED" />
+            <entry value="1" name="ACK_DENIED" />
+            <entry value="2" name="ACK_FAILED" />
+        </enum>
+
+        <enum name="FLIGHT_PHASE">
+            <description>Current mission phase of the vehicle.</description>
+            <entry value="0" name="PHASE_STARTUP" />
+            <entry value="1" name="PHASE_IDLE_ON_PAD" />
+            <entry value="2" name="PHASE_ARMED" />
+            <entry value="3" name="PHASE_POWERED_ASCENT" />
+            <entry value="4" name="PHASE_COAST" />
+            <entry value="5" name="PHASE_DROGUE_DESCENT" />
+            <entry value="6" name="PHASE_MAIN_DESCENT" />
+            <entry value="7" name="PHASE_LANDED" />
+            <entry value="8" name="PHASE_NA" />
+        </enum>
+
+        <enum name="SYS_HEALTH">
+            <description>General health of the transmitting node.</description>
+            <entry value="0" name="HEALTH_NOMINAL" />
+            <entry value="1" name="HEALTH_NON_CRITICAL_FAULT" />
+            <entry value="2" name="HEALTH_CRITICAL_FAULT" />
+        </enum>
+    </enums>
+
+    <messages>
+        <!-- Heartbeat -->
+        <message id="0" name="HEARTBEAT">
+            <description>Minimalist rocket heartbeat.</description>
+            <field type="uint8_t" name="flight_phase" enum="FLIGHT_PHASE">Current phase of flight</field>
+            <field type="uint8_t" name="system_health" enum="SYS_HEALTH">Hardware/Software health status</field>
+        </message>
+
+        <!-- Unified Uplink Command -->
+        <message id="150" name="COMMAND">
+            <description>Universal command container for all vehicle and GSE actions.</description>
+            <field type="float" name="param1">Parameter 1 (defined by command_id)</field>
+            <field type="float" name="param2">Parameter 2 (defined by command_id)</field>
+            <field type="uint16_t" name="cmd_seq">Monotonic transaction ID</field>
+            <field type="uint16_t" name="command_id" enum="SYS_CMD">Command identifier</field>
+            <field type="uint8_t" name="target_system" enum="SYS_ID">Target vehicle/node</field>
+            <field type="uint8_t" name="target_component">Target subcomponent (default 1)</field>
+        </message>
+
+        <!-- Downlink Telemetry -->
+        <message id="151" name="SENSOR_TELEMETRY">
+            <description>Telemetry payload for primary sensors.</description>
+            <field type="float" name="timestamp">Timestamp of sensor readings</field>
+            <field type="float" name="sensor_1">Sensor 1 reading</field>
+            <field type="float" name="sensor_2">Sensor 2 reading</field>
+            <field type="float" name="sensor_3">Sensor 3 reading</field>
+            <field type="float" name="sensor_4">Sensor 4 reading</field>
+            <field type="float" name="sensor_5">Sensor 5 reading</field>
+            <field type="float" name="sensor_6">Sensor 6 reading</field>
+        </message>
+
+        <!-- Unified Downlink Command ACK -->
+        <message id="152" name="COMMAND_ACK">
+            <description>Acknowledge receipt and execution status of a command.</description>
+            <field type="uint16_t" name="cmd_seq">Matching command transaction ID</field>
+            <field type="uint16_t" name="command_id" enum="SYS_CMD">Command ID being acknowledged</field>
+            <field type="uint8_t" name="result" enum="ACK_RESULT">Execution result</field>
+        </message>
+
+        <!-- Propulsion / Static Fire Full Sensor Snapshot -->
+        <message id="153" name="PROPULSION_SENSORS">
+            <description>Calibrated, filtered, and raw sensor snapshot for propulsion and static fire logging.</description>
+
+            <!-- Timestamp -->
+            <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp since system boot</field>
+
+            <!-- Thrust / Load Cell -->
+            <field type="int32_t" name="thrust_raw">Raw HX711 load cell ADC counts</field>
+            <field type="float" name="thrust_n" units="N">Calibrated thrust / load cell reading</field>
+
+            <!-- Calibrated Pressures & Temperature -->
+            <field type="float" name="cc_press_bar" units="bar">Combustion chamber pressure</field>
+            <field type="float" name="pi_press_bar" units="bar">Pre-injector pressure</field>
+            <field type="float" name="ox_press_bar" units="bar">Oxidizer tank pressure</field>
+            <field type="float" name="n2_press_bar" units="bar">N2 pressurizer tank pressure</field>
+            <field type="float" name="ox_temp_c" units="degC">Oxidizer temperature</field>
+
+            <!-- Raw ADC / Digital Sensor Counts -->
+            <field type="uint32_t" name="cc_press_raw">Raw ADC counts for combustion chamber pressure</field>
+            <field type="uint32_t" name="pi_press_raw">Raw digital counts for pre-injector pressure</field>
+            <field type="uint32_t" name="ox_press_raw">Raw digital counts for oxidizer pressure</field>
+            <field type="uint32_t" name="n2_press_raw">Raw ADC counts for N2 pressure</field>
+            <field type="uint32_t" name="ox_temp_raw">Raw ADC counts for oxidizer thermistor</field>
+        </message>
+    </messages>
+</mavlink>
